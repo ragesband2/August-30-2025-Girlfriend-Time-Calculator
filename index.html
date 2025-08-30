@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Girlfriend Time Calculator</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            padding: 20px;
+            background-color: #4CAF50;
+            margin: 0;
+            font-size: 28px;
+        }
+        
+        .table-container {
+            padding: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+            cursor: pointer;
+        }
+        
+        .image-container {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            max-width: 90%;
+            max-height: 90%;
+            overflow: auto;
+        }
+        
+        .close-btn {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: #aaa;
+        }
+        
+        .close-btn:hover {
+            color: #333;
+        }
+        
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+        }
+        
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 999;
+        }
+        
+        @keyframes hueRotation {
+            from { filter: hue-rotate(0deg); }
+            to { filter: hue-rotate(360deg); }
+        }
+        
+        @keyframes saturationChange {
+            0% { filter: saturate(100%); }
+            50% { filter: saturate(200%); }
+            100% { filter: saturate(100%); }
+        }
+        
+        @keyframes colorTransition {
+            0% { background-color: transparent; }
+            25% { background-color: #ff0000; }
+            50% { background-color: #00ff00; }
+            75% { background-color: #0000ff; }
+            100% { background-color: transparent; }
+        }
+        
+        @keyframes glowEffect {
+            0% { box-shadow: 0 0 5px #fff; }
+            50% { box-shadow: 0 0 20px #fff, 0 0 30px #ff00de, 0 0 40px #ff00de; }
+            100% { box-shadow: 0 0 5px #fff; }
+        }
+        
+        .animated-image {
+            animation: 
+                hueRotation 2s ease-in-out infinite,
+                saturationChange 2s ease-in-out infinite,
+                colorTransition 2s ease-in-out infinite,
+                glowEffect 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Girlfriend Time Calculator</h1>
+        <div class="table-container">
+            <p><strong>Summary:</strong> This calculator shows how much time each girlfriend would get if you divide 24 hours among different numbers of girlfriends.</p>
+            
+            <table id="timeTable">
+                <thead>
+                    <tr>
+                        <th>Number of Girlfriends</th>
+                        <th>Total Minutes Available</th>
+                        <th>Time per Girlfriend</th>
+                        <th>Detailed Breakdown</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-number="100" data-time="14.4" data-breakdown="14 minutes and 24 seconds">
+                        <td>100</td>
+                        <td>1440 minutes</td>
+                        <td>14.4 minutes</td>
+                        <td>14 minutes and 24 seconds</td>
+                    </tr>
+                    <tr data-number="1000" data-time="1.44" data-breakdown="1 minute and 26 seconds">
+                        <td>1000</td>
+                        <td>1440 minutes</td>
+                        <td>1.44 minutes</td>
+                        <td>1 minute and 26 seconds</td>
+                    </tr>
+                    <tr data-number="1000000" data-time="0.00144" data-breakdown="0.086 seconds">
+                        <td>1,000,000</td>
+                        <td>1440 minutes</td>
+                        <td>0.00144 minutes</td>
+                        <td>0.086 seconds</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="image-container" id="imageContainer">
+        <span class="close-btn" onclick="closeImage()">&times;</span>
+        <img id="animatedImage" src="" alt="Girlfriend Image">
+        <p id="imageDescription"></p>
+    </div>
+
+    <script>
+        // Initialize speech synthesis
+        const synth = window.speechSynthesis;
+        
+        // Add click event listeners to table rows
+        document.querySelectorAll('#timeTable tbody tr').forEach(row => {
+            row.addEventListener('click', function() {
+                showImage(this);
+            });
+        });
+
+        function showImage(row) {
+            const number = row.getAttribute('data-number');
+            const time = row.getAttribute('data-time');
+            const breakdown = row.getAttribute('data-breakdown');
+            
+            // Set image source based on number
+            let imageUrl;
+            switch(number) {
+                case '100':
+                    imageUrl = 'https://picsum.photos/seed/girlfriends100/400/300.jpg';
+                    break;
+                case '1000':
+                    imageUrl = 'https://picsum.photos/seed/girlfriends1000/400/300.jpg';
+                    break;
+                case '1000000':
+                    imageUrl = 'https://picsum.photos/seed/girlfriendsmillion/400/300.jpg';
+                    break;
+                default:
+                    imageUrl = 'https://picsum.photos/seed/default/400/300.jpg';
+            }
+            
+            // Update image container
+            document.getElementById('animatedImage').src = imageUrl;
+            document.getElementById('imageDescription').textContent = 
+                `With ${number} girlfriends, each gets approximately ${breakdown} of your time.`;
+            
+            // Show overlay and image container
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('imageContainer').style.display = 'block';
+            
+            // Start speaking
+            speakText(`With ${number} girlfriends, each gets approximately ${breakdown} of your time.`);
+            
+            // Apply animation after a short delay
+            setTimeout(() => {
+                document.getElementById('animatedImage').classList.add('animated-image');
+            }, 100);
+        }
+
+        function closeImage() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('imageContainer').style.display = 'none';
+            document.getElementById('animatedImage').classList.remove('animated-image');
+            stopSpeaking();
+        }
+
+        function speakText(text) {
+            if (synth.speaking) {
+                synth.cancel();
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            utterance.volume = 1;
+            
+            synth.speak(utterance);
+        }
+
+        function stopSpeaking() {
+            if (synth.speaking) {
+                synth.cancel();
+            }
+        }
+
+        // Close image when clicking outside
+        document.getElementById('overlay').addEventListener('click', closeImage);
+
+        // Handle escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeImage();
+            }
+        });
+    </script>
+</body>
+</html>
